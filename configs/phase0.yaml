@@ -1,0 +1,58 @@
+# Phase 0 — locked setup decisions
+task_model:
+  name: gpt-4.1
+  provider: openai
+  family: openai
+
+teacher_judge:
+  name: gemini-2.0-flash
+  provider: google
+  family: google
+
+small_judges:
+  - name: gemini-2.0-flash-lite
+    provider: google
+    family: google
+
+domains:
+  shallow:
+    dataset: lmsys/mt_bench_human_judgments
+    description: instruction-following, tone, relevance, helpfulness
+    metrics: [cohen_kappa, spearman, agreement_rate]
+  deep:
+    dataset: judgebench
+    description: multi-step math, code correctness, objective verification
+    metrics: [position_consistent_accuracy, agreement_rate]
+
+evaluation:
+  pairwise_temperature: 0.0
+  rubric_temperature: 0.0
+  max_samples: null
+  cache_dir: data/cache
+  results_dir: results
+
+inference:
+  concurrency: 4
+  cache_enabled: true
+  retry_max_attempts: 5
+  retry_base_delay_s: 2.0
+
+abstention:
+  enabled: false
+  confidence_threshold: 0.6
+  route_to: teacher
+
+bias_tests:
+  position_swap: true
+  verbosity: true
+  format: true
+  self_preference: true
+
+calibration:
+  self_consistency_samples: 5
+  self_consistency_temperature: 0.7
+
+distillation:
+  enabled: false
+  teacher_human_agreement_threshold: 1.0
+  output_dir: data/distillation
